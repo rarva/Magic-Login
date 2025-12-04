@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Providers — Backend Dashboard</title>
+  <link rel="stylesheet" href="../../STYLES/global_styles.css">
+  <link rel="stylesheet" href="providers.css">
+</head>
+<body>
+  <main class="providers-root" >
+    <h1 class="h1">Providers</h1>
+
+    <!-- Empty providers container: content will be rendered here by the dashboard JS -->
+    <div id="providers-container" class="providers-container" aria-live="polite">
+      <div class="providers-empty">
+        <p>No providers configured yet.</p>
+        <p>Use the dashboard to add API providers (webhooks, cloud providers, or custom integrations).</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="providers.js"></script>
+</body>
+</html>

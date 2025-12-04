@@ -1,0 +1,124 @@
+/* Global stylesheet for the project
+    Location: STYLES/global_styles.css
+    Purpose: provide CSS variables, resets, typography, layout utilities, and small components.
+*/
+
+@import url('button_styles.css');
+@import url('textbox_styles.css');
+@import url('labels_styles.css');
+@import url('scrollbar_styles.css');
+
+:root {
+   --bg: #e0f2fe; /* sky-100 */
+   --surface: #ffffff;
+   --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+   --font-size-regular: 14px;
+   --text_dark: #0f1724;
+   --text_light: #eeeeee;
+   --muted: #6b7280;
+   --primary: #0ea5e9; /* sky-500 */
+   --primary_light: #bae6fd; /* sky-200 */
+   --primary_dark: #075985; /* sky-800 */
+   --accent: #7c3aed;  /* violet-600 */
+   --success: #16a34a;
+   --danger: #ef4444;
+   --radius: 20px;
+   --max-width: 1200px;
+   --gap: 16px;
+   --shadow-1: 0 1px 2px rgba(2,6,23,0.08);
+   --shadow-2: 0 4px 14px rgba(2,6,23,0.08);
+
+}
+
+/* Reset / sensible defaults */
+, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+   margin: 0;
+   background: var(--bg);
+   color: var(--text_dark);
+   font-family: var(--font-stack);
+   -webkit-font-smoothing: antialiased;
+   -moz-osx-font-smoothing: grayscale;
+   line-height: 1.5;
+   font-size: var(--font-size-regular);
+   overflow-y: auto; /* make body a scroll container so scrollbar styles apply */
+}
+
+img, picture, video, canvas { max-width: 100%; display: block; }
+button { font-family: inherit; }
+
+/* Accessibility helpers */
+:focus {
+   outline: none;
+}
+:focus-visible {
+   outline: 3px solid color-mix(in srgb, var(--primary) 40%, white);
+   outline-offset: 2px;
+}
+
+.sr-only {
+   position: absolute !important;
+   width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* Layout */
+.container {
+   max-width: var(--max-width);
+   margin-left: auto;
+   margin-right: auto;
+   padding-left: 16px;
+   padding-right: 16px;
+}
+
+.row { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.col { flex: 1 1 0; }
+
+/* Components */
+.card {
+   background: var(--surface);
+   border-radius: calc(var(--radius) - 2px);
+   box-shadow: var(--shadow-1);
+   padding: 16px;
+}
+
+/* Typography */
+.h1 { font-size: 28px; margin: 0 0 8px 0; font-weight: 600; }
+.h2 { font-size: 20px; margin: 0 0 8px 0; font-weight: 600; }
+.p { margin: 0 0 16px 0; color: var(--muted); }
+
+/* Utilities */
+.text-muted { color: var(--muted); }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 16px; }
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 16px; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.hidden { display: none !important; }
+
+/* Responsive helpers */
+@media (max-width: 640px) {
+   .h1 { font-size: 24px; }
+   .container { padding-left: 12px; padding-right: 12px; }
+}
+
+/* Small forms */
+.input {
+   width: 100%;
+   padding: 8px 12px;
+   border-radius: 6px;
+   border: 1px solid rgba(15,23,36,0.06);
+   background: white;
+}
+
+/* small helpers for tables */
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 8px 12px; text-align: left; }
+.table thead th { background: transparent; color: var(--muted); font-weight: 600; }
+.table tbody tr { background: transparent; }
+
+/* End of file */

@@ -1,0 +1,66 @@
+Overview:
+- Goal: Public UI on `blabla.vercel.app` and a remote backend exposing public read APIs and protected admin CRUD (no interactive sign-in).
+- Primary decisions: UI on Vercel; API + background worker on a remote host (Render recommended); DB/realtime via Supabase when ready.
+
+Architecture:
+- UI: static `backend/` site served from Vercel. Admin dashboard reachable at `/admin` on the UI.
+- API server: `server/` (new) exposing public read endpoints (`GET /api/providers`, `GET /api/events`) and admin endpoints (`/api/admin/*`) plus `GET /health`.
+- Worker: `worker/` (new) long-running aggregation/dedupe polling loop that persists canonical events and emits to Supabase Realtime.
+- Data: Prototype: `server/data/providers.json` or SQLite; production: Supabase Postgres + Realtime.
+
+Admin auth (no sign-in):
+- Method: RS256-signed JWTs (recommended). Admins generate short-lived JWTs locally by signing with a private RSA key.
+- Dashboard flow: Admin opens `blabla.vercel.app/admin`, pastes a JWT into a token box (stored in sessionStorage or memory). UI calls admin endpoints using `Authorization: Bearer <JWT>`.
+- Server verification: store `ADMIN_JWT_PUBLIC_KEY` in host secrets, verify signature, `exp`, `scope` (e.g., `providers:admin`), and optionally `jti` for revocation.
+
+Token & key lifecycle:
+- Private key: generate locally (OpenSSL) on admin machine; never commit to repo. Example:
+  - `openssl genpkey -algorithm RSA -out admin-key.pem -pkeyopt rsa_keygen_bits:2048`
+  - `openssl rsa -pubout -in admin-key.pem -out admin-key.pub.pem`
+- Public key: copy `admin-key.pub.pem` into server secret `ADMIN_JWT_PUBLIC_KEY`.
+- Token generation helper (local): `tools/generate_admin_jwt.js` signs a short-lived JWT (15–60m) with claims `sub`, `scope: providers:admin`, and `jti`.
+
+Project tree (recommended):
+- `backend/` — static UI and styles (existing). Key files: `index.html`, `STYLES/`, `CONTAINERS/PROVIDERS/`.
+- `server/` — API server (new): `index.js`, `routes/providersPublic.js`, `routes/providersAdmin.js`, `middleware/authJwt.js`, `data/providers.json` (prototype).
+- `worker/` — background aggregation worker (new): `index.js`, `adapters/`, `dedupe/`, `emitter/`.
+- `tools/` — `generate_admin_jwt.js`, `local_seed.js`.
+- `deploy/`, `.env.example`, `README_AUTH.md`, `SECURITY.md`.
+
+Security checklist (must-do):
+- Always use HTTPS.
+- Keep private key offline or in CI secret store; never commit it.
+- Store `ADMIN_JWT_PUBLIC_KEY`, DB credentials, and provider keys in host secret manager.
+- Use short token `exp` (15–60m) and implement `jti` blacklist (Redis or DB) for revocation.
+- Add rate-limiting, audit logs, and CORS restricted to UI origin.
+
+Alternatives considered:
+- Host-level access control (Cloudflare Access / Vercel Protect) — simplest for browser-only admins.
+- Server-side password + session cookie — simpler UX but less suitable for automation.
+- HMAC/API key — easy for automation but harder to rotate and revoke.
+- mTLS — strongest but operationally heavier.
+
+Next concrete actions (pick one):
+1. Scaffold `server/` with `authJwt` middleware and example admin routes (no private keys committed).
+2. Add `tools/generate_admin_jwt.js` and `README_AUTH.md` with exact commands for key generation and token creation.
+3. Add a small token-paste admin UI to `backend/CONTAINERS/PROVIDERS/providers.html` that stores token in session and calls admin endpoints.
+
+Quick token-generation snippet (local Node helper):
+```
+// generate short-lived JWT locally
+const fs = require('fs');
+const jwt = require('jsonwebtoken');
+const priv = fs.readFileSync('admin-key.pem','utf8');
+const token = jwt.sign({sub:'admin@example.com', scope:'providers:admin'}, priv, {algorithm:'RS256', expiresIn:'15m', jwtid:Math.random().toString(36).slice(2)});
+console.log(token);
+```
+
+Where the token is used:
+- Paste into the dashboard token field or use in CLI:
+  `curl -H "Authorization: Bearer <TOKEN>" https://api.example.com/api/admin/providers`.
+
+Notes & recommendations:
+- For quick human-only protection, use host-level password gating (Cloudflare/Vercel Protect) instead of building auth. For automation and safe rotation, use RS256 JWTs.
+- Always keep keys and tokens outside the repo and use host secret stores for deployment.
+
+File created: `backend/1st_draft.txt`

@@ -1,0 +1,26 @@
+{
+  "name": "ricardoamado-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Helper scripts to run the local static server for development and a minimal API server",
+  "scripts": {
+    "start": "node SERVER/index.js",
+    "dev": "nodemon SERVER/index.js",
+    "serve-static": "python -m http.server 8000",
+    "serve": "npm run serve-static",
+    "serve:confirm": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\serve_confirm.ps1",
+    "serve:newwin": "powershell -NoProfile -Command \"Start-Process powershell -ArgumentList '-NoExit','-Command','python -m http.server 8000'\"",
+    "open": "powershell -NoProfile -Command \"Start-Process 'http://localhost:8000'\""
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2",
+    "@supabase/supabase-js": "^2.36.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  },
+  "author": "",
+  "license": "MIT"
+}

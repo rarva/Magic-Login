@@ -1,0 +1,74 @@
+/* Scrollbar styles (cross-browser)
+   File: scrollbar_styles.css
+   Provides lightweight, theme-aware scrollbar styling for webkit browsers and Firefox.
+*/
+
+:root {
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb: var(--primary_dark);
+  --scrollbar-thumb-hover: var(--primary);
+  scrollbar-width: auto;
+}
+
+/* WebKit browsers */
+*::-webkit-scrollbar {
+  width:  var(--scrollbar-width) !important;
+  height: var(--scrollbar-width) !important;
+}
+
+/* Ensure document-level and opt-in containers receive the same sizing (some browsers prefer html/body selectors) */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.scrollbar-auto::-webkit-scrollbar {
+  width: var(--scrollbar-width) !important;
+  height: var(--scrollbar-width) !important;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-bg);
+  background-color: var(--scrollbar-bg) !important;
+}
+
+/* Also target html/body explicitly for some browser behaviors */
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* track piece and corner (for completeness) */
+*::-webkit-scrollbar-track-piece { background: transparent !important; }
+*::-webkit-scrollbar-corner { background: transparent !important; }
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 10px solid transparent; /* provides breathing room when overlayed */
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Firefox */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* Utility classes to opt-in on specific containers */
+.scrollbar-auto { overflow: auto; }
+.scrollbar-auto::-webkit-scrollbar { width: var(--scrollbar-width) !important; height: var(--scrollbar-width) !important; }
+.scrollbar-auto { scrollbar-width: auto; }
+
+/* Optional: compact variant */
+.scrollbar-compact {
+  --scrollbar-width: 8px;
+}
+
+/* Optional: accent-colored thumb (uses primary color) */
+.scrollbar-accent *::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--primary) 60%, white); }
+.scrollbar-accent { scrollbar-color: color-mix(in srgb, var(--primary) 60%, white) transparent; }
+
+/* End */

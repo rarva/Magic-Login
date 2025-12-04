@@ -1,0 +1,105 @@
+TL;DR — Concrete ordered steps to implement the full stack with Supabase email auth: Vercel static UI, an API server with admin guards, a background worker that polls providers and deduplicates, and Supabase Postgres + Realtime for persistence and realtime delivery.
+
+Initialize Supabase project (10–20m)
+
+Files: none (cloud setup).
+Action: Create Supabase project, enable Email (magic link/OTP) provider, and configure SMTP (SendGrid or SMTP credentials) in Supabase settings.
+Env: get SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
+Command: use Supabase web UI.
+
+Add DB migrations (15–30m)
+
+Files: backend/migrations/001_init.sql, backend/migrations/002_admins.sql
+Write: SQL to create providers, events, fingerprints tables and admins(email PK, role, created_at) table. Include indexes and NOTIFY trigger if using Postgres NOTIFY for realtime.
+Env: DATABASE_URL (or use Supabase DB).
+Command: psql "$DATABASE_URL" -f backend/migrations/001_init.sql.
+
+Scaffold API server (30–45m)
+
+Files: backend/package.json, backend/server/index.js, backend/server/routes/public.js, backend/server/routes/admin.js
+Write: Minimal Express/Fastify server exposing GET /api/providers, GET /api/events, GET /health, and mount admin routes under /api/admin/*.
+Env: PORT, NODE_ENV, DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+Command:
+
+Implement Supabase auth middleware (30–45m)
+
+Files: backend/server/middleware/supabaseAuth.js
+Write: Middleware that accepts Authorization: Bearer <access_token> or reads Supabase session cookie, verifies token (using Supabase SDK / service role key), extracts user.email, attaches req.user.
+Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+Command: restart server and test with a Supabase client token.
+
+Protect admin routes & check admins table (15–30m)
+
+Files: backend/server/routes/admin.js (use supabaseAuth)
+Write: For each admin endpoint, verify req.user.email exists in admins table (server-side query using service role key), else return 403.
+Env: same as step 4.
+Command: curl -H "Authorization: Bearer <token>" http://localhost:PORT/api/admin/providers
+
+Add quick admin UI to request magic link (15–30m)
+
+Files: backend/CONTAINERS/PROVIDERS/providers.html, backend/scripts/providers.js
+Write: Add an email input / “Send magic link” button that calls supabase.auth.signInWithOtp({ email }) and shows status; add logic to store session in browser.
+Env (Vercel): VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_API_BASE_URL
+Command: preview with python -m http.server or npx vercel dev.
+
+Wire UI to make admin requests (10–20m)
+
+Files: backend/scripts/providers.js (same)
+Write: When signed-in, attach Authorization: Bearer <access_token> header to calls to POST/PUT/DELETE /api/admin/.... Use session from Supabase client.
+Env: VITE_API_BASE_URL
+Command: Test admin create/update flows from UI.
+
+Scaffold background worker (45–75m)
+
+Files: backend/worker/index.js, backend/worker/pollers/exampleProvider.js, backend/worker/deduper.js, backend/worker/store.js
+Write: Worker process that loads provider pollers, polls at interval, normalizes events, dedupes, and persists canonical events to Postgres (or calls Supabase insert).
+Env: PROVIDER_POLL_INTERVAL, PROVIDER_LIST, PROVIDER_API_KEYS, DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DEDUP_WINDOW_SECONDS
+Command: node worker/index.js
+
+Implement dedupe logic (30–60m)
+
+Files: backend/worker/deduper.js, update backend/worker/store.js
+Write: Compute canonical fingerprint (provider_id+match_id+event_type+rounded_ts), check DB/Redis within DEDUP_WINDOW_SECONDS, persist only new canonical events, record fingerprint with TTL.
+Env: DEDUP_WINDOW_SECONDS, REDIS_URL (optional)
+Command: Run worker; verify only unique events create DB records.
+
+Publish events for realtime clients (20–40m)
+
+Files: backend/worker/store.js, backend/server/realtime.js (optional)
+Write: Insert events into Postgres (Supabase) using service role key so Supabase Realtime pushes events to clients; or use NOTIFY/Redis + socket server.
+Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+Command: Verify client receives events via Supabase Realtime subscription.
+
+Update frontend to subscribe to realtime events (20–30m)
+
+Files: backend/scripts/providers.js (add subscription logic)
+Write: Use @supabase/supabase-js client (anon key) to subscribe to events table channels and update UI labels/cards in real time.
+Env (Vercel): VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+Command: npx vercel dev or preview static site.
+
+Local dev orchestration (30–90m)
+
+Files: docker-compose.yml (optional), backend/.env.local, README.md (update)
+Write: Provide .env.local template and docker-compose to run Postgres (or use Supabase local), API, worker, and static preview for local testing.
+Env: replicate service envs locally.
+Command: docker-compose up --build or start services manually.
+
+Deploy services (30–60m)
+
+Files: vercel.json (optional), render.yaml or deployment notes
+Write: Deploy backend/ static site to Vercel (set VITE_ envs), deploy backend/server and backend/worker to Render (set server envs including SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, provider keys).
+Env (Render): DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PROVIDER_API_KEYS, PROVIDER_POLL_INTERVAL
+Command: Use host consoles or CLI to deploy.
+
+Add monitoring, audit logs, and healthchecks (30–45m)
+
+Files: backend/server/health.js, backend/worker/metrics.js, integrate pino or winston
+Write: Health endpoints for API and worker, structured logging for ingest/dedupe counts and admin actions, and an audit log table for admin changes.
+Env: none new.
+Command: curl https://api.example.com/health
+
+Runbook for admin onboarding & security (15–30m)
+
+Files: tools/README_AUTH.md, SECURITY.md
+Write: Document how to add admin emails to admins table, rotate service role key, and revoke access. Include Supabase setup steps and SMTP notes.
+Env: document SUPABASE_* envs and steps to set them in Vercel/Render.
