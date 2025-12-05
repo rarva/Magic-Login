@@ -1,24 +1,54 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Styles Demo</title>
-  <link rel="stylesheet" href="STYLES/global_styles.css">
-</head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RicardoAmadoStats - Admin</title>
+  <link rel="stylesheet" href="STYLES/global_styles.css" />
+  <!-- Login form stylesheet (kept in login folder) -->
+  <link rel="stylesheet" href="CONTAINERS/LOGIN/login.css" />
 </head>
 <body>
+  <!-- Placeholder toolbar container - shown after login -->
+  <div id="toolbar-container"></div>
 
+  <!-- Main view container -->
+  <div id="main-container">
+    <!-- Placeholder login container - the login fragment will be injected here -->
+    <div id="login-container"></div>
+   
+  </div>
 
-  <main class="page-main">
-    <section class="card">
-      <h2 class="h2">Quick Links</h2>
-      <p class="lead">Open the dashboard pages below for management and demos.</p>
-      <div class="flex-wrap">
-        <a class="button" href="CONTAINERS/PROVIDERS/providers.html">Open Providers</a>
-      </div>
-    </section>
-  </main>
+  <!-- Placeholder footer container - always at bottom -->
+  <div id="footer-container"></div>
 
+  <!-- Module loading: ensure env and strings helper load before container init modules -->
+  <script>
+    // Try to load runtime env from the backend server (port 3000) first
+    (function(){
+      try{
+        var backendPort = 3000;
+        var backendUrl = location.protocol + '//' + location.hostname + ':' + backendPort + '/HELPERS/env.js';
+        var s = document.createElement('script');
+        s.src = backendUrl;
+        s.async = false;
+        s.onload = function(){ /* loaded from backend */ };
+        s.onerror = function(){ /* fallback to local static helper */
+          var f = document.createElement('script');
+          f.src = '/HELPERS/env.js';
+          f.async = false;
+          document.head.appendChild(f);
+        };
+        document.head.appendChild(s);
+      }catch(e){
+        var f = document.createElement('script'); f.src = '/HELPERS/env.js'; f.async = false; document.head.appendChild(f);
+      }
+    })();
+  </script>
+  <script src="/STRINGS/strings.js" defer></script>
+  <script src="/HELPERS/confetti.js" defer></script>
+  <script src="/HELPERS/busyCursor.js" defer></script>
+  <!-- Module loading: login_init injects the login fragment into #login-container -->
+  <script src="CONTAINERS/LOGIN/login_init.js" defer></script>
 </body>
 </html>

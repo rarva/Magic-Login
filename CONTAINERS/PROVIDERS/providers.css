@@ -10,8 +10,8 @@
 	font-family: var(--font-stack, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial);
 	height: 100vh;
 	display: flex;
-	flex-direction: column;	
-    overflow: auto;
+	flex-direction: column;
+	overflow: auto;
 	-webkit-overflow-scrolling: touch;
 }
 
@@ -35,8 +35,14 @@
 	justify-content: center;
 }
 
-.providers-empty p { margin: 0 0 8px 0; }
-.providers-empty p:last-child { margin: 0; color: var(--muted); }
+.providers-empty p {
+	margin: 0 0 8px 0;
+}
+
+.providers-empty p:last-child {
+	margin: 0;
+	color: var(--muted);
+}
 
 .provider-list {
 	display: grid;

@@ -9,37 +9,57 @@
   --label-padding-x: 8px;
   --label-radius: 8px;
   --label-font-size: var(--font-size-regular);
-  font-family: var(--font-stack); 
+  font-family: var(--font-stack);
 }
 
 /* Basic label / badge */
 .label {
   display: inline-block;
   padding: var(--label-padding-y) var(--label-padding-x);
-   border-radius: 10px; /* Updated border-radius to include units */
- 
+  border-radius: 10px;
   color: var(--text_dark);
   background: transparent;
   white-space: nowrap;
-
 }
 
 /* Semantic variants */
-.label--primary { background: var(--primary); color: var(--text_light); }
-.label--primary-dark { background: var(--primary_dark); color: var(--text_light); }
+.label--primary {
+  background: var(--primary);
+  color: var(--text_light);
+}
+
+.label--primary-dark {
+  background: var(--primary_dark);
+  color: var(--text_light);
+}
+
 .label--muted {
   background: var(--primary_light);
   color: var(--primary);
   border-color: var(--primary);
-    }
-.label--success { background: var(--success); color: #fff; }
-.label--danger { background: var(--danger); color: #fff; }
-.label--accent { background: var(--accent); color: #fff; }
+}
+
+.label--success {
+  background: var(--success);
+  color: #fff;
+}
+
+.label--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.label--accent {
+  background: var(--accent);
+  color: #fff;
+}
 
 /* Pill / rounded */
-.label--pill { border-radius: 999px; padding-left: 10px; padding-right: 10px; }
-
-
+.label--pill {
+  border-radius: 999px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
 
 /* Inline form label for inputs (not a badge) */
 .form-label {
@@ -57,9 +77,17 @@
 }
 
 /* Badge with outline */
-.label--outline { background: transparent; color: var(--text_dark); box-shadow: inset 0 0 0 1px rgba(15,23,36,0.06); }
+.label--outline {
+  background: transparent;
+  color: var(--text_dark);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 36, 0.06);
+}
 
 /* Utility: compact multi-label group spacing */
-.label-group { display: inline-flex; gap: 6px; align-items: center; }
+.label-group {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
 
 /* End of labels_styles.css */

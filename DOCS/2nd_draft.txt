@@ -16,21 +16,21 @@ Command: psql "$DATABASE_URL" -f backend/migrations/001_init.sql.
 
 Scaffold API server (30–45m)
 
-Files: backend/package.json, backend/server/index.js, backend/server/routes/public.js, backend/server/routes/admin.js
+Files: backend/package.json, backend/SERVER/index.js, backend/SERVER/ROUTES/public.js, backend/SERVER/ROUTES/admin.js
 Write: Minimal Express/Fastify server exposing GET /api/providers, GET /api/events, GET /health, and mount admin routes under /api/admin/*.
 Env: PORT, NODE_ENV, DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 Command:
 
 Implement Supabase auth middleware (30–45m)
 
-Files: backend/server/middleware/supabaseAuth.js
+Files: backend/SERVER/MIDDLEWARE/supabaseAuth.js
 Write: Middleware that accepts Authorization: Bearer <access_token> or reads Supabase session cookie, verifies token (using Supabase SDK / service role key), extracts user.email, attaches req.user.
 Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 Command: restart server and test with a Supabase client token.
 
 Protect admin routes & check admins table (15–30m)
 
-Files: backend/server/routes/admin.js (use supabaseAuth)
+Files: backend/SERVER/ROUTES/admin.js (use supabaseAuth)
 Write: For each admin endpoint, verify req.user.email exists in admins table (server-side query using service role key), else return 403.
 Env: same as step 4.
 Command: curl -H "Authorization: Bearer <token>" http://localhost:PORT/api/admin/providers
@@ -65,7 +65,7 @@ Command: Run worker; verify only unique events create DB records.
 
 Publish events for realtime clients (20–40m)
 
-Files: backend/worker/store.js, backend/server/realtime.js (optional)
+Files: backend/worker/store.js, backend/SERVER/realtime.js (optional)
 Write: Insert events into Postgres (Supabase) using service role key so Supabase Realtime pushes events to clients; or use NOTIFY/Redis + socket server.
 Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 Command: Verify client receives events via Supabase Realtime subscription.
@@ -84,16 +84,43 @@ Write: Provide .env.local template and docker-compose to run Postgres (or use Su
 Env: replicate service envs locally.
 Command: docker-compose up --build or start services manually.
 
+Runtime env for browser (SUPABASE_URL / SUPABASE_ANON_KEY)
+
+Files: SERVER/index.js (serve runtime snippet), HELPERS/env.js (static fallback), index.html (loads runtime env)
+Write: For the client to initialize the Supabase JS SDK in production we expose a small, read-only runtime script at `/HELPERS/env.js` that writes `window.__ENV = { SUPABASE_URL, SUPABASE_ANON_KEY }`.
+- The server implementation should only expose *public* values (the Supabase project URL and the public anon key). NEVER expose the `SUPABASE_SERVICE_ROLE_KEY` or any secret on this endpoint.
+- Provide a static fallback file `HELPERS/env.js` in the repository containing safe empty placeholders so static hosts or repo previews don't break.
+
+How it works:
+- At runtime the server reads `process.env.SUPABASE_URL` and `process.env.SUPABASE_ANON_KEY` and returns a tiny JS snippet: `window.__ENV = { SUPABASE_URL: '...', SUPABASE_ANON_KEY: '...' };`.
+- The client loads `/HELPERS/env.js` early (before other scripts) and client-side auth helpers read `window.__ENV` to initialize the Supabase client (`createClient(SUPABASE_URL, SUPABASE_ANON_KEY)`).
+
+Deployment notes / commands:
+- On the host (Render, Heroku, Docker, etc.) set the environment variables:
+	- `SUPABASE_URL` (e.g. `https://xyz.supabase.co`)
+	- `SUPABASE_ANON_KEY` (public anon key from Supabase project settings)
+- Restart the server so the injected `/HELPERS/env.js` reflects the current values.
+- Example (Linux / systemd / Docker env):
+	```bash
+	export SUPABASE_URL='https://your.supabase.url'
+	export SUPABASE_ANON_KEY='public-anon-key'
+	node SERVER/index.js
+	```
+
+Security notes:
+- The anon key is public by design and can be exposed to browsers; restrict server endpoints and use service-role keys only on the server.
+- Do not cache `/HELPERS/env.js` at the CDN edge if you expect to rotate keys; serve it with conservative cache headers or invalidate CDN cache after redeploy.
+
 Deploy services (30–60m)
 
 Files: vercel.json (optional), render.yaml or deployment notes
-Write: Deploy backend/ static site to Vercel (set VITE_ envs), deploy backend/server and backend/worker to Render (set server envs including SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, provider keys).
+Write: Deploy backend/ static site to Vercel (set VITE_ envs), deploy backend/SERVER and backend/worker to Render (set server envs including SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, provider keys).
 Env (Render): DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PROVIDER_API_KEYS, PROVIDER_POLL_INTERVAL
 Command: Use host consoles or CLI to deploy.
 
 Add monitoring, audit logs, and healthchecks (30–45m)
 
-Files: backend/server/health.js, backend/worker/metrics.js, integrate pino or winston
+Files: backend/SERVER/health.js, backend/worker/metrics.js, integrate pino or winston
 Write: Health endpoints for API and worker, structured logging for ingest/dedupe counts and admin actions, and an audit log table for admin changes.
 Env: none new.
 Command: curl https://api.example.com/health

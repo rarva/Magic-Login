@@ -22,7 +22,7 @@
    --accent: #7c3aed;  /* violet-600 */
    --success: #16a34a;
    --danger: #ef4444;
-   --radius: 20px;
+   --radius: 10px;
    --max-width: 1200px;
    --gap: 16px;
    --shadow-1: 0 1px 2px rgba(2,6,23,0.08);
@@ -70,6 +70,10 @@ button { font-family: inherit; }
    padding-left: 16px;
    padding-right: 16px;
 }
+
+/* App main container used as the primary mount point for containers */
+/* background-color: var(--bg); chocolate for debug purposes */
+#main-container {background-color: chocolate; min-height: 100vh; display: flex; flex-direction: column; }
 
 .row { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .col { flex: 1 1 0; }
@@ -122,3 +126,8 @@ button { font-family: inherit; }
 .table tbody tr { background: transparent; }
 
 /* End of file */
+
+/* Busy cursor helper class used by helpers/busyCursor.js */
+.busy-cursor {
+   cursor: progress !important;
+}

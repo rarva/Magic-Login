@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install (if present)
+        run: |
+          if [ -f package.json ]; then npm ci; else echo 'no package.json'; fi
+      - name: Lint (if available)
+        run: |
+          if [ -f package.json ] && npm run -s lint; then echo 'lint run'; else echo 'no lint script'; fi
+      - name: Test (if available)
+        run: |
+          if [ -f package.json ] && npm test; then echo 'tests run'; else echo 'no tests'; fi

@@ -5,29 +5,27 @@
 */
 
 .button {
-
-font-size: var(--font-size-regular);
-   
-
+  font-size: var(--font-size-regular);
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  
-  padding: 10px; /* Updated padding to include units */
-  border-radius: 10px; /* Updated border-radius to include units */
-  text-transform: uppercase; /* Added text-transform */
-  letter-spacing: 0.02em; /* Added letter-spacing */
+  padding: 10px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
   border: 1px solid transparent;
   background: var(--primary);
-    color: var(--text_light);
+  color: var(--text_light);
   cursor: pointer;
   text-decoration: none;
   font-weight: 600;
   line-height: 1;
-  transition: background .12s ease, box-shadow .12s ease, transform .06s ease, opacity .12s ease;
+  transition: background .12s ease,
+    box-shadow .12s ease,
+    transform .06s ease,
+    opacity .12s ease;
   box-shadow: var(--shadow-1);
   -webkit-tap-highlight-color: transparent;
-  /* ensure the button width follows the label length by default */
   width: auto;
   box-sizing: border-box;
 }
@@ -35,51 +33,89 @@ font-size: var(--font-size-regular);
 .button.secondary {
   background: var(--primary_dark);
   color: var(--text_light);
-   font-weight: 600;
+  font-weight: 600;
 }
 
 .button.ghost {
   background: var(--primary_light);
   color: var(--primary);
   border-color: var(--primary);
-  border-width: 2px ;
-   font-weight: 600;
+  border-width: 2px;
+  font-weight: 600;
   box-shadow: none;
-   font-weight: 600;
 }
 
+.button.active {
+  transform: translateY(1px);
+  opacity: 0.85;
+}
 
+.button:disabled,
+.button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
 
-.button.active { transform: translateY(1px); opacity: 0.85; }
-.button:disabled, .button[disabled] { opacity: 0.6; cursor: not-allowed; pointer-events: none; box-shadow: none; }
+.button.icon-only {
+  padding-left: 8px;
+  padding-right: 8px;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+}
 
-.button.icon-only { padding-left: 8px; padding-right: 8px; width: 36px; height: 36px; justify-content: center; }
-.button.block { display: flex; width: 100%; justify-content: center; }
-.button .btn-icon { display: inline-block; width: 16px; height: 16px; line-height: 1; }
+.button.block {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
 
-.button.loading { position: relative; pointer-events: none; }
-.button.loading .btn-label { visibility: hidden; }
+.button .btn-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+}
+
+.button.loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.button.loading .btn-label {
+  visibility: hidden;
+}
+
 .button.loading::after {
   content: "";
   position: absolute;
-  inset: 0; /* center */
+  inset: 0;
   margin: auto;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.35);
-  border-top-color: rgba(255,255,255,0.9);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: rgba(255, 255, 255, 0.9);
   animation: spin 0.8s linear infinite;
 }
 
 /* if ghost variant is loading, use text color for spinner */
-.button.ghost.loading::after { border: 2px solid rgba(15,23,36,0.12); border-top-color: rgba(15,23,36,0.8); }
+.button.ghost.loading::after {
+  border: 2px solid rgba(15, 23, 36, 0.12);
+  border-top-color: rgba(15, 23, 36, 0.8);
+}
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 /* Focus for buttons: more visible when keyboard-focused */
 .button:focus-visible {
-  outline: 2px solid #000; /* single black line */
+  outline: 2px solid #000;
   outline-offset: 0;
   box-shadow: none;
 }

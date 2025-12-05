@@ -1,0 +1,29 @@
+{
+  "login.title": {
+    "en": "Sign in"
+  },
+  "login.description": {
+    "en": "Enter your email to receive a magic link to sign in."
+  },
+  "login.email.label": {
+    "en": "Email"
+  },
+  "login.email.placeholder": {
+    "en": "name@email.com"
+  },
+  "login.submit": {
+    "en": "Send magic link"
+  },
+  "login.resend": {
+    "en": "Resend link"
+  },
+  "login.help": {
+    "en": "Problems receiving email?"
+  }
+  ,
+  "login.sent_success": { "en": "Magic link sent — check your inbox/spam folder." },
+  "login.send_failed": { "en": "Unable to send magic link. Try again later." },
+  "login.resend_sent": { "en": "Resend sent — check your email." },
+  "login.email_invalid": { "en": "Please enter a valid email address." },
+  "login.link_expired": { "en": "Link expired — request a new sign-in link." }
+}

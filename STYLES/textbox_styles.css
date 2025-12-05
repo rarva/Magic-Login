@@ -9,7 +9,7 @@ textarea.textbox,
 select.textbox {
   display: inline-flex;
   align-items: center;
-  width: auto; /* follows content by default; use .block for full width */
+  width: auto;
   padding: 10px;
   border-radius: 10px;
   border: 1px solid var(--primary);
@@ -17,7 +17,9 @@ select.textbox {
   color: var(--text_dark);
   font-size: var(--font-size-regular);
   line-height: 1.2;
-  transition: box-shadow .12s ease, border-color .12s ease, opacity .12s ease;
+  transition: box-shadow .12s ease,
+    border-color .12s ease,
+    opacity .12s ease;
   box-sizing: border-box;
 }
 
@@ -26,8 +28,7 @@ select.textbox {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  padding-right: 40px; /* room for the custom caret */
-  /* caret colored to --primary_dark (#075985) */
+  padding-right: 40px;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23075985' d='M6 8L0 0h12z'/></svg>");
   background-repeat: no-repeat;
   background-position: right 12px center;
@@ -37,39 +38,47 @@ select.textbox {
 
 
 /* Block/full width */
-.textbox.block, input.textbox.block, textarea.textbox.block, select.textbox.block {
+.textbox.block,
+input.textbox.block,
+textarea.textbox.block,
+select.textbox.block {
   display: block;
   width: 100%;
 }
 
 /* Disabled */
-input.textbox:disabled, textarea.textbox:disabled, select.textbox:disabled,
+input.textbox:disabled,
+textarea.textbox:disabled,
+select.textbox:disabled,
 .textbox[disabled] {
-    background: var(--primary_light);
+  background: var(--primary_light);
   border-color: var(--primary_light);
   color: var(--primary_dark);
-    cursor: not-allowed;
+  cursor: not-allowed;
 }
 
 /* Placeholder styling */
-input.textbox::placeholder, textarea.textbox::placeholder {
+input.textbox::placeholder,
+textarea.textbox::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
 /* Error state */
-.textbox.error, input.textbox.error, textarea.textbox.error, select.textbox.error {
-  /* show a single danger-colored underline instead of a full red box */
+.textbox.error,
+input.textbox.error,
+textarea.textbox.error,
+select.textbox.error {
   border-color: transparent;
   border: 1px solid var(--danger);
   box-shadow: none;
 }
 
 /* Ghost / subtle variant (like button ghost) */
-.textbox.ghost, input.textbox.ghost, textarea.textbox.ghost {
-
+.textbox.ghost,
+input.textbox.ghost,
+textarea.textbox.ghost {
   opacity: 0.6;
-
   background: var(--primary_light);
 }
 
@@ -85,18 +94,38 @@ select.textbox:focus-visible,
 }
 
 /* Small helper for input with leading icon (space for icon) */
-.textbox.icon-left { padding-left: 36px; }
-.textbox.icon-right { padding-right: 36px; }
+.textbox.icon-left {
+  padding-left: 36px;
+}
+
+.textbox.icon-right {
+  padding-right: 36px;
+}
 
 /* When used as a wrapper (.textbox-wrapper) place absolute icon inside */
-.textbox-wrapper { position: relative; display: inline-block; }
-.textbox-wrapper .input-icon { position: absolute; top: 50%; transform: translateY(-50%); left: 10px; pointer-events: none; }
+.textbox-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.textbox-wrapper .input-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 10px;
+  pointer-events: none;
+}
 
 /* Active / pressed visual for controls (useful for toggles) */
-.textbox.active { opacity: 0.7; transform: translateY(0); }
+.textbox.active {
+  opacity: 0.7;
+  transform: translateY(0);
+}
 
 /* Hover subtle opacity change for interactive textboxes */
-input.textbox:not(:disabled):hover, textarea.textbox:not(:disabled):hover, select.textbox:not(:disabled):hover {
+input.textbox:not(:disabled):hover,
+textarea.textbox:not(:disabled):hover,
+select.textbox:not(:disabled):hover {
   opacity: 0.7;
 }
 

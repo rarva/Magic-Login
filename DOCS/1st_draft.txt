@@ -4,9 +4,7 @@ Overview:
 
 Architecture:
 - UI: static `backend/` site served from Vercel. Admin dashboard reachable at `/admin` on the UI.
-- API server: `server/` (new) exposing public read endpoints (`GET /api/providers`, `GET /api/events`) and admin endpoints (`/api/admin/*`) plus `GET /health`.
-- Worker: `worker/` (new) long-running aggregation/dedupe polling loop that persists canonical events and emits to Supabase Realtime.
-- Data: Prototype: `server/data/providers.json` or SQLite; production: Supabase Postgres + Realtime.
+-- `SERVER/` — API server (new): `index.js`, `ROUTES/providersPublic.js`, `ROUTES/providersAdmin.js`, `MIDDLEWARE/authJwt.js`, `data/providers.json` (prototype).
 
 Admin auth (no sign-in):
 - Method: RS256-signed JWTs (recommended). Admins generate short-lived JWTs locally by signing with a private RSA key.
@@ -22,7 +20,7 @@ Token & key lifecycle:
 
 Project tree (recommended):
 - `backend/` — static UI and styles (existing). Key files: `index.html`, `STYLES/`, `CONTAINERS/PROVIDERS/`.
-- `server/` — API server (new): `index.js`, `routes/providersPublic.js`, `routes/providersAdmin.js`, `middleware/authJwt.js`, `data/providers.json` (prototype).
+-- `SERVER/` — API server (new): `index.js`, `ROUTES/providersPublic.js`, `ROUTES/providersAdmin.js`, `MIDDLEWARE/authJwt.js`, `data/providers.json` (prototype).
 - `worker/` — background aggregation worker (new): `index.js`, `adapters/`, `dedupe/`, `emitter/`.
 - `tools/` — `generate_admin_jwt.js`, `local_seed.js`.
 - `deploy/`, `.env.example`, `README_AUTH.md`, `SECURITY.md`.
@@ -41,7 +39,7 @@ Alternatives considered:
 - mTLS — strongest but operationally heavier.
 
 Next concrete actions (pick one):
-1. Scaffold `server/` with `authJwt` middleware and example admin routes (no private keys committed).
+1. Scaffold `SERVER/` with `authJwt` middleware and example admin routes (no private keys committed).
 2. Add `tools/generate_admin_jwt.js` and `README_AUTH.md` with exact commands for key generation and token creation.
 3. Add a small token-paste admin UI to `backend/CONTAINERS/PROVIDERS/providers.html` that stores token in session and calls admin endpoints.
 
